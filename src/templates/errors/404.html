@@ -1,0 +1,12 @@
+{% extends "index.html" %}
+{% block title %}Error 404{% endblock %}
+{% block content %}
+<div class="error-block text-center">
+    <img src="static/images/bug.svg" alt="Error"></img>
+    <p>{{ message }}</strong></p>
+    <div class="error-msg text-center">
+        <p>Return to the </p>
+        <a href="/">login page</a>
+    </div>
+</div>
+{% endblock %}

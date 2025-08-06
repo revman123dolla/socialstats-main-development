@@ -1,0 +1,27 @@
+name,type,office,twitter_majority,twitter_minority,instagram_majority,instagram_minority,facebook_majority,facebook_minority,youtube_majority,youtube_minority
+Committee on Agriculture,standing committee,AG00,HouseAgGOP,HouseAgDems,houseaggop,houseagdems,HouseAgGOP,,AgRepublicans,UCOWh2WJxPywHIaccDWb8Mvg
+Committee on Appropriations,standing committee,AP00,HouseAppropsGOP,AppropsDems,,appropsdems,HouseAppropsGOP,AppropsDems,houseappropsgop,HouseAppropsDems
+Committee on Armed Services,standing committee,AS00,HASCRepublicans,HASCDemocrats,,,HouseArmedServicesCommittee,HASCDemocrats,HouseArmedServices,HouseArmedServices
+Committee on the Budget,standing committee,BU00,housebudgetGOP,HouseBudgetDems,,housebudgetdems,HouseBudgetGOP,housebudgetdems,HouseBudgetGOP,HouseBudgetCmteDem
+Committee on Education and the Workforce,standing committee,ED00,EdWorkforceCmte,EdWorkforceDems,EdWorkforceCmte,edworkforcedems,,EdWorkforceCmte,,EdWorkforceCmte
+Committee on Energy and Commerce,standing committee,IF00,HouseCommerce,EnergyCommerce,energyandcommerce,EnergyCommerce,,energyandcommercedemocrats,,EnergyCommerce
+Committee on Ethics,standing committee,SO00,,,,,,,,
+Committee on Financial Services,standing committee,BA00,FinancialCmte,FSCDems,financialcmte,,FinancialCmte,HouseFinancialCmte,GOPFinancialServices,FSCDems
+Committee on Foreign Affairs,standing committee,FA00,HouseForeignGOP,HouseForeign,,HouseForeign,HouseForeign,HouseCommitteeOnForeignAffairsDemocrats,FArepublicans,FArepublicans
+Committee on Homeland Security,standing committee,HM00,HomelandGOP,HomelandDems,homelandgop,,,HomelandDems,HouseHomeland,HomelandDems
+Committee on House Administration,standing committee,HA00,HouseAdmin,HouseAdm_Dems,,houseadm_dems,CommitteeonHouseAdministration,HouseAdminDems,HouseAdminGOP,CHADemsVideos
+Committee on the Judiciary,standing committee,JU00,JudiciaryGOP,HouseJudiciary,judiciarygop,HouseJuddems,,HouseJudDems,USHouseJudiciaryGOP,USHouseJudiciaryGOP
+Committee on Natural Resources,standing committee,II00,NatResources,NRDems,natresources,NRDems,,NRDems,NaturalResourcesGOP,NaturalResourcesDems
+Committee on Oversight and Accountability,standing committee,GO00,GOPoversight,OversightDems,gopoversight,oversightdems,,GOPOversight,oversightandaccountability,OversightDems
+Committee on Rules,standing committee,RU00,RulesReps,RulesDemocrats,rulesreps,,,rulesdemocrats,HouseRulesCommittee,rulescommitteedemocrats
+Committee on Science Space and Technology,standing committee,SY00,HouseScience,sciencedems,housesciencecmte,,HouseScienceGOP,ScienceDemocrats,HouseScienceGOP,housescience
+Committee on Small Business,standing committee,SM00,HouseSmallBiz,HSBCDems,housesmallbiz,house_smallbiz,HouseSmallBusinessCommittee,HouseSmallBiz,HouseSmallBiz,HouseSmallBizCommitteeDems
+Committee on Transportation and Infrastructure,standing committee,PW00,TransportGOP,TransportDems,TransportGOP,transportdems,transportGOP,transportdems,transport,transportdems
+Committee on Veterans' Affairs,standing committee,VR00,HouseVetAffairs,VetAffairsDems,houseveteransaffairsgop,vetaffairsdems,,VetAffairsDems,HouseVeteransAffairs,committeeonveteransaffairs7733
+Committee on Ways and Means,standing committee,WM00,WaysandMeansGOP,WaysMeansCmte,waysandmeansgop,waysmeanscmte,,waysandmeanscommitteedems,WaysandMeansCommittee,waysandmeansdems
+Permanent Select Committee on Intelligence,permanent select committee,IG00,HouseIntel,HouseIntelDems,,,House-Permanent-Select-Committee-on-Intelligence/100069413640497,,gophouseintelligencecommit715,houseintel
+Select Committee on the Strategic Competition Between the United States and the Chinese Communist Party,select committee,ZS00,committeeonCCP,CmteOnCCPDems,committeeonccp,cmteonccpdems,,,committeeonccp,SelectCommitteeontheCCPDems
+Joint Economic Committee,joint committee,EC00,JECRepublicans,JECDems,,,,JECDems,TheJECRepublicans,jointeconomiccommitteedemo115
+Joint Committee on the Library,joint committee,JL00,,,,,,,,
+Joint Committee on Printing,joint committee,JP00,,,,,,,,
+Joint Committee on Taxation,joint committee,IT00,jctgov,jctgov,,,,,,

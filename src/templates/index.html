@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_tracking_id }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', '{{ ga_tracking_id }}');
+  </script>
+  <meta charset="UTF-8" />
+  <title>{% block title %}{% endblock %}</title>
+
+  <link rel="icon" type="image/x-icon" href="static/images/favicon-socialstats.svg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="../static/styles.css">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"
+    integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+
+  <link rel="stylesheet" href="../static/jquery-ui-1.13.2.custom/jquery-ui.min.css">
+  <script src="../static/jquery-ui-1.13.2.custom/external/jquery/jquery.js"></script>
+  <script src="../static/jquery-ui-1.13.2.custom/jquery-ui.min.js"></script>    
+
+  <link rel="stylesheet" href="/static/DataTables/datatables.css" />
+  <script src="/static/DataTables/datatables.js"></script>
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+
+  {% block headScript %}
+  {% endblock %}
+</head>
+
+<body>
+  <div class="sticky-header">
+    <div class="header">
+      <a href="/" class="header-left">
+        <div class="site-logo">
+          <img class="header-logo" alt="site-logo" src="static/images/dashboard-logo.svg">
+        </div>
+      </a>
+      <div class="header-right">
+        <div class="navbar-header-row">
+          <div class="navbar-upper-group">
+            <div class="welcome-text welcomeText">
+              {% block welcomeText %}
+                {% if session['access_type'] == 'admin' or session['access_type'] == 'both' and g.identity_context_data.authenticated %}
+                {{ "Welcome, " + g.identity_context_data.username }}
+                {% elif session['member_id'] and g.identity_context_data.authenticated and session['access_type'] == 'office' %}
+                Viewing Representative {{ session['member_name'] | convert_possessive }} Office
+                {% elif session['access_type'] == 'committee' and g.identity_context_data.authenticated %}
+                Viewing {{ session['committee_name']}}                
+                {% endif %}
+              {% endblock %}
+            </div>
+
+            {% if g.identity_context_data.authenticated %}
+            <div class="logout-btn-container-header" style="text-align: right;">
+              <a class="logout-btn-header btn" href="{{ ms_id_url_for('sign_out') }}">Sign Out</a>
+            </div>
+            {% else %}
+            <div class="login-btn-container " style="text-align: right;">
+              <a class="login-btn-header btn" href="{{ ms_id_url_for('sign_in') }}">Sign In</a>
+            </div>
+            {% endif %}
+
+            <div class="feedback-container">
+              <img class="feedback-btn" src="static/images/question-circle-fill.svg" alt="feedback button"
+                onclick="showFeedback()" role="button">
+            </div>
+
+            <div id="feedback-popup" class="feedback-popup" style="display: none;">
+              <div id="feedback-content-wrapper">
+                  <div class="feedback-textbox">
+                      <p class="bold-line p-no-margin">Have an issue or feedback?</p>
+                      <button class="btn msr-btn"
+                              onclick="location.href='https://house-dwp.fed.onbmc.com/dwp/rest/share/OJSXG33VOJRWKVDZOBST2U2CL5IVKRKTKREU6TSOIFEVERJGORSW4YLOOREWIPKBI5DUCUKLKJFEKSJQKJHUCUSOJZGVMQSSJZHE2VSCG5MVMQZGOJSXG33VOJRWKSLEHUYTCOBSGMTGG33OORSXQ5CUPFYGKPKDIFKECTCPI5PUQT2NIU======'">Questions / Feedback</button>
+          
+                      <p class="bold-line top-gap p-no-margin">New to SocialStats?</p>
+                      <button class="btn btn-primary" id="watch-demo-btn">Watch Intro Video<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-camera-video" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.983 1.738l3.11-1.382A1 1 0 0 1 16 4.269v7.462a1 1 0 0 1-1.406.913l-3.111-1.382A2 2 0 0 1 9.5 13H2a2 2 0 0 1-2-2zm11.5 5.175 3.5 1.556V4.269l-3.5 1.556zM2 4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h7.5a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/>
+                      </svg></button>
+                  </div>
+              </div>
+          
+              <div id="video-overlay" class="video-overlay" style="display: none;"></div>
+          
+              <div id="video-popup" class="video-popup" style="display: none;">
+                  <button class="close-btn-vid" id="close-video-btn">&times;</button>
+                  <iframe id="demo-video" width="560" height="315"
+                      src="https://www.youtube.com/embed/3tOjzTlSrF8?si=i8UlRVxHEM9GZpgG" title="YouTube video player"
+                      frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+              </div>
+          </div>
+
+          </div>
+          <div class="login-content-container-header">
+            {% if session['access_type'] == 'multiple' %}
+            <a href="/">Change Office</a>
+            {% elif session['access_type'] == 'admin' %}
+            <p class="no-padding admin-label">LEADERSHIP VIEW</p>
+            {% else %}
+            <p class="no-padding admin-label">BETA ACCESS</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-navbar">
+      <nav class="navbar navbar-expand-lg">
+        <div class="navbar navbar-expand" id="navbarSupportedContent">
+          <ul class="navbar-nav mr-auto">
+            <li class="nav-item">
+              <a class="nav-link" id="dashboard-link" href="/">Dashboard<span class="sr-only">(current)</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" id="rankings-link" href="/rankings">Rankings</a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    
+  </div>
+  <div class="body-content">
+    {% block content %}{% endblock %}
+  </div>
+
+  <footer class="footer">
+    <div class="footer-contents">
+      <img src="static/images/HDS-logo.svg" alt="House Digital Service" class="footer-hds-logo">
+  
+      <div class="footer-text">
+        <span class="footer-links">
+          <a class="footer-link"
+            href="https://digitalservice.house.gov">House Digital Service</a>
+          <p class="separator">|</p>
+          <a class="footer-link"
+            onclick="location.href='https://house-dwp.fed.onbmc.com/dwp/rest/share/OJSXG33VOJRWKVDZOBST2U2CL5IVKRKTKREU6TSOIFEVERJGORSW4YLOOREWIPKBI5DUCUKLKJFEKSJQKJHUCUSOJZGVMQSSJZHE2VSCG5MVMQZGOJSXG33VOJRWKSLEHUYTCOBSGMTGG33OORSXQ5CUPFYGKPKDIFKECTCPI5PUQT2NIU======'">Contact Us</a>
+        </span>
+      </div>
+      {% block footer %}{% endblock %}
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"
+    integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
+    crossorigin="anonymous"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"
+    integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6"
+    crossorigin="anonymous"></script>
+
+  <script src="{{ url_for('static', filename='feedback.js') }}"></script>
+  <script src="{{ url_for('static', filename='currentPage.js') }}"></script>
+</body>
+
+</html>

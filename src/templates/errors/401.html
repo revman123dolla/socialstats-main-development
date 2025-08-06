@@ -1,0 +1,13 @@
+{% extends "index.html" %}
+{% block title %}401: Unauthorized{% endblock %}
+{% block content %}
+    <div class="error-block text-center">
+        <img src="static/images/bug.svg" alt="Error"></img>
+        <p>Visiting this page requires you to be <strong>logged in</strong>.</p>
+        <div class="error-msg text-center">
+            <p>Return to the </p>
+            <a href="/">login page</a>
+            <p> or use the button on the top right of the page to sign in.</p>
+        </div>
+    </div>
+{% endblock %}

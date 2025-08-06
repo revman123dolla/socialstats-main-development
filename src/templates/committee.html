@@ -1,0 +1,650 @@
+{% extends "index.html" %}
+{% block title %}Dashboard | {% if committee.short_name %}{{ committee.short_name }}{% else %}{{ committee.name }}{% endif %}{% endblock %}
+{% block content %}
+
+<script>
+    function handleBannerError() {
+        var oldBanner = document.getElementById('profile-banner');
+        oldBanner.style.display = 'none';
+
+        var newBanner = document.getElementById('backup-banner');
+        newBanner.style.display = 'block';
+    }
+</script>
+
+{% if committee.banner and committee.banner|length >= 1 %}
+    <img src="{{ committee.banner }}" alt="Profile Banner" class="profile-banner" id="profile-banner" onerror="handleBannerError()">
+{% endif %}
+
+<img src="{{ url_for('static', filename='images/banner.png') }}" alt="Backup Profile Banner" class="profile-banner" id="backup-banner" style="display:none">
+
+{% set own_party = 'Majority' if lead.lower() == 'majority' else 'Minority' %}
+{% set opp_party = 'Minority' if own_party.lower() == 'majority' else 'Majority' %}
+{% set own_icon = "static/images/dem.svg" if own_party == 'Minority' else "static/images/rep.svg" %}
+
+<div class="overlay" id="overlay" onclick="hidePopup()"></div>
+
+<div class="profile-page">
+	<div class="profile-header">
+		<!-- Profile Header Info -->
+		<div class="profile-header-info">
+			<h1 class="profile-name">{{ committee.name }}</h1>
+			<div class="profile-split-content">
+				<div class="profile-left">
+					<p class=""><strong><img src={{own_icon}} alt="Committee Icon" class="party-icon-profile">{{ own_party }}</strong></p>
+					<p>Committee Website: <a href="{{ committee.url }}">{{ committee.url }}</a></p>
+				</div>
+				<div class="tracked-container">
+					<p class="tracked-margin"><strong>Tracked Accounts:</strong></p>
+					<ul class="ul-profile">
+						{% if committee.twt_handle %}
+						<li class="">X: <a href="https://www.x.com/{{ committee.twt_handle }}">@{{ committee.twt_handle }}</a></li>
+						{% endif %}
+						{% if committee.ig_handle %}
+						<li class="">Instagram: <a href="https://www.instagram.com/{{ committee.ig_handle }}">@{{ committee.ig_handle }}</a></li>
+						{% endif %}
+						{% if committee.fb_handle %}
+						<li class="">Facebook: <a href="https://www.facebook.com/{{ committee.fb_handle }}">@{{ committee.fb_handle }}</a></li>
+						{% endif %}
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+
+    <p class="cutoff-message">Displaying data {{ data_cutoff | format_data_cutoff(cutoff_label) }}<br>Updated {{ today }}</p>
+
+	<div class="timeframe-container">
+		<div id="date-range-selector" class="date-range-container" style="display: none">
+			<input type="hidden" id="date-limit" value="{{ date_limit }}">
+			<label class="date-label" for="start-date">Start Date:</label>
+			<input class="date-input form-control" type="text" id="start-date">
+			<label class="date-label" for="end-date">End Date:</label>
+			<input class="date-input form-control" type="text" id="end-date">
+			<button id="date-range-selector-btn" class="btn btn-primary view-btn">View</button>
+		</div>
+		<div class="btn-group time-selector">
+			<button class="btn filter-time dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+				{{ cutoff_label | format_cutoff_button }}
+			</button>
+			<div class="dropdown-menu">
+				{% for name, value in timeframe_map.items() %}
+                	<a class="dropdown-item time-value" href="#" data-time-frame="{{ name }}" onclick="event.preventDefault();">{{ name }}</a>
+				{% endfor %}
+				<a class="dropdown-item time-value" href="#" data-time-frame="custom" onclick="event.preventDefault();">Custom</a>
+			</div>
+		</div>
+	</div>
+	
+	<div class="account-metrics">
+		<h2 class="metrics-label">Follower Counts</h3>
+		<div class="profile-value-detail metrics-detail">By Platform</div>
+	</div>
+
+	<div class="party-row">
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">Total</div>
+					<div class="profile-value">{{ committee.total_followers | format_number_with_commas }}</div>
+				</div>
+			</div>
+		</div>
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">X</div>
+					<div class="profile-value">{{ committee.twt_followers | handle_missing }}</div>
+				</div>
+			</div>
+		</div>
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">Instagram</div>
+					<div class="profile-value">{{ committee.ig_followers | handle_missing }}</div>
+				</div>
+			</div>
+		</div>
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">Facebook</div>
+					<div class="profile-value">{{ committee.fb_followers | handle_missing }}</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+    <div class="account-metrics">
+		<h3 class="metrics-label">Change in Followers</h3>
+		<div class="metric-detail-row">
+			<div class="profile-value-detail metrics-detail">Percent Change {{data_cutoff | format_data_cutoff(cutoff_label, 'short') }}</div>
+			<div class="profile-value-detail metrics-detail right-detail"></div>
+		</div>
+	</div>
+
+	<div class="party-row">
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">Total</div>
+					{% if changes and changes.total %}
+						<div class="profile-value">{{ changes.total.followers }}</div>
+					{% else %}
+						<div class="profile-value">No Data</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">X</div>
+					{% if changes and changes.twitter %}
+						<div class="profile-value">{{ changes.twitter.followers }}</div>
+					{% else %}
+						<div class="profile-value">No Data</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">Instagram</div>
+					{% if changes and changes.instagram %}
+						<div class="profile-value">{{ changes.instagram.followers }}</div>
+					{% else %}
+						<div class="profile-value">No Data</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">Facebook</div>
+					{% if changes and changes.facebook %}
+						<div class="profile-value">{{ changes.facebook.followers | handle_missing }}</div>
+					{% else %}
+						<div class="profile-value">No Data</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	</div>
+
+    <div class="follower-comparison-graph">
+		<h3 class="label">Total Followers</h3>
+		<p class="profile-text">The chart below shows the daily follower count {{ cutoff_label | format_cutoff_label }} for each tracked account. Click on a platform's logo to adjust the chart view.</p>
+	</div>
+
+	<!-- Committee Button Selector (buttonSelect.js: twitterSelect, instagramSelect, facebookSelect) -->
+	{% if twitter or facebook or instagram %}
+	<div class="btn-group-profile">
+		<div class="btn-group platform-select-profile" aria-label="button group">
+			<button id="twitterButton" class="btn btn-secondary active" onclick="twitterSelect();" style="max-height: 2.75vh">
+				<img class="bi bi-twitter" alt="twitter" src="static/images/twitter-x-logo.png">
+			</button>
+			<button id="instagramButton" class="btn btn-secondary" onclick="instagramSelect();" style="max-height: 2.75vh">
+				<img class="bi bi-instagram" alt="instagram" src="static/images/instagram-logo.svg">
+			</button>
+			<button id="facebookButton" class="btn btn-secondary" onclick="facebookSelect();" style="max-height: 2.75vh">
+				<img class="bi bi-facebook" alt="facebook" src="static/images/facebook-logo.svg">
+			</button>
+		</div>
+	</div>
+	{% endif %}
+
+	<!-- Follower Count Chart -->
+	<script type="application/json" id="twitter-data">
+		{{ twitter|tojson }}
+	</script>
+	<script type="application/json" id="instagram-data">
+		{{ instagram|tojson }}
+	</script>
+	<script type="application/json" id="facebook-data">
+		{{ facebook|tojson }}
+	</script>
+
+	{% if twitter or facebook or instagram %}
+	<div class="twitterChartDiv">
+		<canvas id="twitterChart" width="800" height="400"></canvas>
+	</div>
+
+	<div class="instagramChartDiv" style="display: none;">
+		<canvas id="instagramChart" width="800" height="400"></canvas>
+	</div>
+	<div class="facebookChartDiv" style="display: none;">
+		<canvas id="facebookChart" width="800" height="400"></canvas>
+	</div>
+	{% endif %}
+
+    <div class="account-metrics">
+		<h3 class="metrics-label">Followers Rank</h3>
+		<div class="profile-value-detail metrics-detail">Compared to All Committees</div>
+	</div>
+
+	<div class="party-row">
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">Overall</div>
+					<div class="profile-value">{{ committee.total_rank | handle_rank(counts.total.total, "Total") }}</div>
+				</div>
+			</div>
+		</div>
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">X</div>
+					{% if committee.twt_followers %}
+					<div class="profile-value">{{ committee.rank_twt | handle_rank(counts.total.twitter, 'Twitter' )}}</div>
+					{% else %}
+					<div class="profile-value">No Data</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">Instagram</div>
+					{% if committee.ig_followers %}
+					<div class="profile-value">{{ committee.rank_ig | handle_rank(counts.total.instagram, 'Instagram') }}</div>
+					{% else %}
+					<div class="profile-value">No Data</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">Facebook</div>
+					{% if committee.fb_followers %}
+					<div class="profile-value">{{ committee.rank_fb | handle_rank(counts.total.facebook, 'Facebook') }}</div>
+					{% else %}
+					<div class="profile-value">No Data</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	</div>
+
+    <div class="account-metrics">
+		<h3 class="metrics-label">Followers Rank</h3>
+		<div class="profile-value-detail metrics-detail">Among {{ own_party }}</div>
+	</div>
+
+	<div class="party-row">
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">Overall</div>
+					<div class="profile-value">{{ committee.total_rank_own | handle_rank(counts.own.total, "Total") }}</div>
+				</div>
+			</div>
+		</div>
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">X</div>
+					{% if committee.twt_followers %}
+					<div class="profile-value">{{ committee.twt_rank_own | handle_rank(counts.own.twitter, 'Twitter' )}}</div>
+					{% else %}
+					<div class="profile-value">No Data</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">Instagram</div>
+					{% if committee.ig_followers %}
+					<div class="profile-value">{{ committee.ig_rank_own | handle_rank(counts.own.instagram, 'Instagram') }}</div>
+					{% else %}
+					<div class="profile-value">No Data</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+		<div class="column">
+			<div class="stats">
+				<div class="stat-block">
+					<div class="subheader rank-header">Facebook</div>
+					{% if committee.fb_followers %}
+					<div class="profile-value">{{ committee.fb_rank_own | handle_rank(counts.own.facebook, 'Facebook') }}</div>
+					{% else %}
+					<div class="profile-value">No Data</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="followers-count-row">
+		<h2 class="metrics-label">Median Follower Counts</h2>
+
+		<div class="party-row">
+			<div class="column">
+				{% if committee.name|length > 20 %}
+					<h2 class="profile-data-title">{{ committee.short_name }}</h2>
+				{% else %}
+					<h2 class="profile-data-title">{{ committee.name }}</h2>
+				{% endif %}
+				{% if session['access_type'] == 'admin' %}
+				<h3 class="profile-data-header">Committee</h3>
+				{% else %}
+				<h3 class="profile-data-header">Your Committee</h3>
+				{% endif %}
+
+				<div class="stats">
+					<div class="stat-block">
+						<div class="subheader">X</div>
+						<div class="profile-value">{{ committee.twt_followers | handle_missing }}</div>
+						<div class="profile-value-detail">Total Followers</div>
+					</div>
+					<div class="stat-block">
+						<div class="subheader">Instagram</div>
+						<div class="profile-value">{{ committee.ig_followers | handle_missing }}</div>
+						<div class="profile-value-detail">Total Followers</div>
+					</div>
+					<div class="stat-block">
+						<div class="subheader">Facebook</div>
+						<div class="profile-value">{{ committee.fb_followers | handle_missing }}</div>
+						<div class="profile-value-detail">Total Followers</div>
+					</div>
+				</div>
+			</div>
+			<div class="column">
+				<h2 class="profile-data-title"> {{ own_party }}</h2>
+				{% if session['access_type'] == 'admin' %}
+				<h3 class="profile-data-header">Committee's Party Median</h3>
+				{% else %}
+				<h3 class="profile-data-header">Your Party</h3>
+				{% endif %}
+				<div class="stats">
+					<div class="stat-block">
+						<div class="subheader">X</div>
+						<div class="profile-value">{{ medians.own_party.twt_followers | format_number_with_commas }}
+						</div>
+						<div class="profile-value-detail">for {{ medians.own_party.twt_count }} accounts</div>
+					</div>
+					<div class="stat-block">
+						<div class="subheader">Instagram</div>
+						<div class="profile-value">{{ medians.own_party.ig_followers | format_number_with_commas }}
+						</div>
+						<div class="profile-value-detail">for {{  medians.own_party.ig_count }} accounts</div>
+					</div>
+					<div class="stat-block">
+						<div class="subheader">Facebook</div>
+						<div class="profile-value">{{ medians.own_party.fb_followers | format_number_with_commas }}
+						</div>
+						<div class="profile-value-detail">for {{ medians.own_party.fb_count }} accounts</div>
+					</div>
+				</div>
+			</div>
+			<div class="column">
+				<h2 class="profile-data-title"> {{ opp_party }}</h2>
+				<h3 class="profile-data-header">Opposing Party Median</h3>
+				<div class="stats">
+					<div class="stat-block">
+						<div class="subheader">X</div>
+						<div class="profile-value">{{ medians.opp_party.twt_followers | format_number_with_commas }}
+						</div>
+						<div class="profile-value-detail">for {{ medians.opp_party.twt_count }} accounts</div>
+					</div>
+					<div class="stat-block">
+						<div class="subheader">Instagram</div>
+						<div class="profile-value">{{ medians.opp_party.ig_followers | format_number_with_commas }}
+						</div>
+						<div class="profile-value-detail">for {{ medians.opp_party.ig_count }} accounts</div>
+					</div>
+					<div class="stat-block">
+						<div class="subheader">Facebook</div>
+						<div class="profile-value">{{ medians.opp_party.fb_followers | format_number_with_commas }}
+						</div>
+						<div class="profile-value-detail">for {{ medians.opp_party.fb_count }} accounts</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	{% if committee.ig_engagement %}
+		<div class="account-metrics">
+			<div class="value-row">
+				<h3 class="metrics-label">Instagram Engagement Rate</h3>
+				<img class="tooltip-profile-img" src="static/images/info.svg" onclick="showPopup('popup-engagement')">
+			</div>
+		</div>
+
+		<div class="party-row">
+			<div class="column">
+				<div class="stats">
+					<div class="stat-block">
+						<h2 class="profile-data-title">{{ committee.name }}</h2>
+						{% if session['access_type'] == 'admin' %}
+							<h3 class="profile-data-header">Committee</h3>
+						{% else %}
+							<h3 class="profile-data-header">Your Committee</h3>
+						{% endif %}
+						<div class="profile-value">{{ committee.ig_engagement | round_two }}</div>
+					</div>
+				</div>
+			</div>
+			<div class="column">
+				<div class="stats">
+					<div class="stat-block">
+						<h2 class="profile-data-title"> {{ own_party }}</h2>
+						{% if session['access_type'] == 'admin' %}
+						<h3 class="profile-data-header">Committee's Party Median</h3>
+						{% else %}
+						<h3 class="profile-data-header">Your Party Median</h3>
+						{% endif %}
+						{% if medians.own_party.engagement_count not in [0, None] %}
+							<span class="asterisk" title='Excluding {{ medians.own_party.engagement_excluded }} accounts with an "Engagement" score of 0'>{{ medians.own_party.ig_engagement | round_two  }}*</span>
+						{% else %}
+							<div class="profile-value">{{ medians.own_party.ig_engagement | round_two }}</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+			<div class="column">
+				<div class="stats">
+					<div class="stat-block">
+						<h2 class="profile-data-title"> {{ opp_party }}</h2>
+						<h3 class="profile-data-header">Opposing Party Median</h3>
+						{% if medians.opp_party.engagement_count not in [0, None] %}
+							<span class="asterisk" title='Excluding {{ medians.opp_party.engagement_excluded }} accounts with an "Engagement" score of 0'>{{ medians.opp_party.ig_engagement | round_two  }}*</span>
+						{% else %}
+							<div class="profile-value">{{ medians.opp_party.ig_engagement | round_two }}</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+		</div>
+	{% endif %}
+
+
+	{% if committee.talking_about %}
+		<div class="account-metrics">
+			<div class="value-row">
+				<h3 class="metrics-label">Facebook Talking About</h3>
+				<img class="tooltip-profile-img" src="static/images/info.svg" onclick="showPopup('popup-engagement')">
+			</div>
+		</div>
+
+		<div class="party-row">
+			<div class="column">
+				<div class="stats">
+					<div class="stat-block">
+						<h2 class="profile-data-title">{{ committee.name }}</h2>
+						{% if session['access_type'] == 'admin' %}
+							<h3 class="profile-data-header">Committee</h3>
+						{% else %}
+							<h3 class="profile-data-header">Your Committee</h3>
+						{% endif %}
+						<div class="profile-value">{{ committee.talking_about }}</div>
+					</div>
+				</div>
+			</div>
+			<div class="column">
+				<div class="stats">
+					<div class="stat-block">
+						<h2 class="profile-data-title">{{ own_party }}</h2>
+						{% if session['access_type'] == 'admin' %}
+							<h3 class="profile-data-header">Committee's Party Median</h3>
+						{% else %}
+							<h3 class="profile-data-header">Your Party Median</h3>
+						{% endif %}
+
+						{% if medians.own_party.talking_count not in [0, None] %}
+							<span class="asterisk" title='Excluding {{  medians.own_party.talking_excluded }} accounts with a "Talking About" score of 0'>{{  medians.own_party.fb_talking_about }}*</span>
+						{% else %}
+							<div class="profile-value">{{  medians.own_party.fb_talking_about }}</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+			
+			<div class="column">
+				<div class="stats">
+					<div class="stat-block">
+						<h2 class="profile-data-title"> {{ opp_party }}</h2>
+						<h3 class="profile-data-header">Opposing Party Median</h3>
+
+						{% if medians.opp_party.talking_count not in [0, None] %}
+							<span class="asterisk" title='Excluding {{ medians.opp_party.talking_excluded }} accounts with a "Talking About" score of 0'>{{ medians.opp_party.fb_talking_about }}*</span>
+						{% else %}
+							<div class="profile-value">{{ medians.opp_party.fb_talking_about }}</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+		</div>
+
+	{% endif %}
+
+	<div class="post-container">
+		<div class="followers-count-row">
+			<div class="account-metrics">
+				<h2 class="metrics-label">Post Count</h3>
+				<div class="profile-value-detail metrics-detail">By Platform</div>
+			</div>
+			<div class="party-row">
+				<div class="column">
+					<div class="stats">
+						<div class="stat-block">
+							<div class="subheader rank-header">X</div>
+							{% if post_count and post_count.twitter %}
+								<div class="profile-value">{{ post_count.twitter | format_number_with_commas }} posts</div>
+							{% else %}
+								<div class="profile-value">No Data</div>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+				<div class="column">
+					<div class="stats">
+						<div class="stat-block">
+							<div class="subheader rank-header">Instagram</div>
+							{% if post_count and post_count.instagram %}
+								<div class="profile-value">{{ post_count.instagram | format_number_with_commas }} posts</div>
+							{% else %}
+								<div class="profile-value">No Data</div>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+		<div class="followers-count-row">
+			<div class="account-metrics">
+				<h2 class="metrics-label">Post Change</h2>
+				<div class="metric-detail-row">
+					<div class="profile-value-detail metrics-detail">Percent Change {{data_cutoff | format_data_cutoff(cutoff_label, 'short') }}</div>
+					<div class="profile-value-detail metrics-detail right-detail"></div>
+				</div>
+			</div>
+			<div class="party-row">
+				<div class="column">
+					<div class="stats">
+						<div class="stat-block">
+							<div class="subheader rank-header">X</div>
+							{% if post_growth.twitter %}
+								<div class="profile-value">{{ post_growth.twitter }}</div>
+							{% else %}
+								<div class="profile-value">No Data</div>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+				<div class="column">
+					<div class="stats">
+						<div class="stat-block">
+							<div class="subheader rank-header">Instagram</div>
+							{% if post_growth.instagram %}
+								<div class="profile-value">{{ post_growth.instagram }}</div>
+							{% else %}
+								<div class="profile-value">No Data</div>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% if daily_posts.twitter or daily_posts.instagram %}
+				
+		<script type="application/json" id="daily-posts">
+			{{ daily_posts|tojson }}
+		</script>
+
+		<div class="daily-new-posts-profile">
+			<div class="account-metrics">
+				<h2 class="metrics-label">Daily Number of New Posts</h2>
+				<div class="metric-detail-row">
+					<div class="profile-value-detail metrics-detail">{{data_cutoff | format_data_cutoff(cutoff_label, 'short') }}</div>
+					<div class="profile-value-detail metrics-detail right-detail"></div>
+				</div>
+			</div>
+			<p class="profile-text">The chart below shows the number of new posts made each day {{ cutoff_label | format_cutoff_label }}. Click on a platform's name to adjust the chart view.</p>
+		</div>
+		
+		<canvas id="daily-post-chart" width="800" height="450"></canvas>
+	
+	{% endif %}
+
+
+    <p class="profile-value-detail metrics-detail top-message">* Accounts with a score of 0 are excluded in the calculation. Hover over the asterisk see how many accounts were excluded.
+
+    <p class="profile-value-detail metrics-detail bottom-message">Data on this dashboard has been populated from the account handles listed at the top of the page. If account handles are not listed, upgrade the account to a Business Account.</p>
+
+    {% if session['access_type'] == 'admin' %}
+    <div class="return-home-container">
+        <a class="return-home-btn btn nav-link" href="/view">Return Home</a>
+    </div>
+    {% endif %}
+
+</div>
+
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='chart.js') }}"></script>
+<script src="{{ url_for('static', filename='buttonSelectProfile.js') }}"></script>
+<script src="{{ url_for('static', filename='committeePosts.js') }}"></script>
+<script src="{{ url_for('static', filename='timeframe.js') }}"></script>
+<script src="{{ url_for('static', filename='profile-tooltips.js') }}"></script>
+<script src="{{ url_for('static', filename='tracking/timerange.js') }}"></script>
+<script src="{{ url_for('static', filename='tracking/trackCommitteePlatform.js') }}"></script>
+
+{% endblock %}
+
+
+{% endblock %}

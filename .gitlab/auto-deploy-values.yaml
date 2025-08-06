@@ -1,0 +1,19 @@
+ingress:
+  enabled: true
+  path: "/"
+  tls:
+    enabled: true
+    secretName: "house-cert"
+    useDefaultSecret: false
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "socialstats_lb"
+    nginx.ingress.kubernetes.io/session-cookie-samesite: "Lax"
+    nginx.ingress.kubernetes.io/session-cookie-expires: "172800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "172800"
+
+service:
+  externalPort: 80
+  internalPort: 80
+

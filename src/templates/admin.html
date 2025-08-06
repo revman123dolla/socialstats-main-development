@@ -1,0 +1,84 @@
+{% extends "index.html" %}
+{% block title %}Admin View{% endblock %}
+{% block content %}
+
+<div class="container">
+    <table id="admin-table" class="table hover" >
+        <caption>Displaying the current follower counts for the 118th Congress social media accounts. Use the filters at the top of the table to adjust the data shown.</caption>
+        <thead>
+            <tr>
+                <th class="text-center top-margin-row">Rank</th>
+                <th class="avatar"></th>
+                <th class="clickable">Representative</th>
+                <th class="text-center clickable">X</th>
+                <th class="text-center clickable">Instagram</th>
+                <th class="text-center clickable">Facebook</th>
+                <th class="text-center clickable" id="total_followers">Total Followers</th>
+                <th class="text-center clickable">View Profile</th>
+            </tr>
+        </thead>
+
+        <tbody id="admin-body">
+            {% for item in top %}
+                <tr>
+                    <td class="text-center">{{ item.table_rank }}</td>
+                    <td class="avatar-col">
+                        {% if item.member_id and item.primary_avatar %}
+                        <img src="{{ item.primary_avatar }}" alt="Avatar" class="user-avatar">
+                        {% elif item.committee_id %}
+                        <img src="{{ url_for('static', filename='images/banner.png') }}" alt="Avatar" class="committee-avatar">
+                        {% endif %}
+                    </td>
+                    <td class="wide-col">
+                        <div class="representative-info">
+                            {% if item.member_id %}
+                                {{ item.first_name }} {{ item.last_name }}                     
+                                {% if item.party_affiliation.lower() == 'democrat' %}
+                                    <img src="static/images/dem.svg" alt="Democratic Party" class="party-icon-small">
+                                {% elif item.party_affiliation.lower() == 'republican' %}
+                                    <img src="static/images/rep.svg" alt="Republican Party" class="party-icon-small">
+                                {% else %}
+                                    <img src="static/images/inde.svg" alt="Independent Party" class="party-icon-small">
+                                {% endif %}
+                            {% elif item.committee_id %}
+                                {{ item.name }}
+                                {% if item.committee_lead.lower() == 'minority' %}
+                                    <img src="static/images/dem.svg" alt="Minority" class="party-icon-small">
+                                {% elif item.committee_lead.lower() == 'majority' %}
+                                    <img src="static/images/rep.svg" alt="Majority" class="party-icon-small">
+                                {% endif %}                            {% endif %}
+                        </div>
+                        <div class="representative-detail">
+                            <a class="detail-link" href="{{ item.site_url }}" target="_blank">{{ item.site_url }}</a>
+                        </div>
+                    </td>
+                    <td class="text-center twitter_followers">{{ item.twitter_followers | format_number_with_commas }}</td>
+                    <td class="text-center instagram_followers">{{ item.instagram_followers | format_number_with_commas  }}</td>
+                    <td class="text-center facebook_followers">{{ item.facebook_followers | format_number_with_commas  }}</td>
+                    <td class="text-center all_followers highlight-column">{{ item.total_followers | format_number_with_commas  }}</td>
+                    <td class="text-center admin-view-profile">
+                        <form method="POST" action="{{ url_for('admin_profile_page') }}">
+                            <input type="hidden" name="profile_type" value="{% if item.member_id %}user{% elif item.committee_id %}committee{% endif %}">
+                            <input type="hidden" name="profile_id" value="{{ item.member_id or item.identifier }}">
+                            <input type="hidden" name="committee_lead" value="{{ item.committee_lead }}">
+                            <input type="hidden" name="committee_id" value="{{ item.committee_id }}">
+                            <button type="submit" class="btn btn-primary view-profile-btn">
+                                <img class="invert" alt="View Profile" src="static/images/graph-up-arrow-heavy.svg">
+                            </button>
+                        </form>                                         
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% block scripts %}
+
+    <script src="{{ url_for('static', filename='pagination.js') }}"></script>
+    <script src="{{ url_for('static', filename='rowClick.js') }}"></script>
+
+{% endblock %}
+
+{% endblock %}

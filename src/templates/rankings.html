@@ -1,0 +1,104 @@
+{% extends "index.html" %}
+{% block title %}Rankings | Top 100 Accounts{% endblock %}
+{% block content %}
+
+<div class="container">
+    
+    <div class="btn-group-container rank-btns">
+        <div class="btn-group platform-select-rank" aria-label="button group">
+            <button id="allButton" class="btn btn-secondary active" alt="All Platforms" onclick="allSelect()">ALL</button>
+            <button id="twitterButton" class="btn btn-secondary" onclick="twitterSelect()">
+                <img class="bi bi-twitter" alt="X" src="static/images/twitter-x-logo.png">
+            </button>
+            <button id="instagramButton" class="btn btn-secondary" onclick="instagramSelect()">
+                <img class="bi bi-instagram" alt="Instagram" src="static/images/instagram-logo.svg">
+            </button>
+            <button id="facebookButton" class="btn btn-secondary" onclick="facebookSelect()">
+                <img class="bi bi-facebook" alt="Facebook" src="static/images/facebook-logo.svg">
+            </button>
+        </div>
+    </div>
+
+
+    <table class="table display-table center-table table-hover">
+        <caption>Top 100 tracked Office and Committee accounts by follower count.</caption>
+        <thead>
+            <tr>
+                <th class="text-center">Rank</th>
+                <th class="representative-header" colspan="2">Representative</th>
+                <th class="text-center">Twitter</th>
+                <th class="text-center">Instagram</th>
+                <th class="text-center">Facebook</th>
+                <th class="text-center">Total</th>
+            </tr>
+        </thead>
+        <tbody id="all-body">
+            {% for item in top %}
+            <tr>
+                <td class="text-center">{{ loop.index }}</td>
+                <td class="avatar-col">
+                    {% if item.member_id and item.primary_avatar %}
+                        <img src="{{ item.primary_avatar }}" alt="Avatar" class="user-avatar">
+                        {% elif item.committee_id %}
+                        <img src="{{ url_for('static', filename='images/banner.png') }}" alt="Avatar" class="committee-avatar">
+                        {% endif %}
+                </td>
+                <td class="wide-col">
+                    <div class="representative-info">
+                        {% if item.member_id %}
+                            {{ item.first_name }} {{ item.last_name }}
+                            {% if item.party_affiliation.lower() == 'democrat' %}
+                                <img src="static/images/dem.svg" alt="Democratic Party" class="party-icon-small">
+                            {% elif item.party_affiliation.lower() == 'republican' %}
+                                <img src="static/images/rep.svg" alt="Republican Party" class="party-icon-small">
+                            {% else %}
+                                <img src="static/images/inde.svg" alt="Independent" class="party-icon-small">
+                            {% endif %}
+                        {% elif item.committee_id %}
+                            {{ item.name }}
+                            {% if item.committee_lead.lower() == 'minority' %}
+                                <img src="static/images/dem.svg" alt="Minority" class="party-icon-small">
+                            {% elif item.committee_lead.lower() == 'majority' %}
+                                <img src="static/images/rep.svg" alt="Majority" class="party-icon-small">
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    <div class="representative-detail">
+                        {% if item.member_id %}
+                            <a class="detail-link" href="{{ item.site_url }}" target="_blank">{{ item.site_url }}</a>
+                        {% elif item.committee_id %}
+                            <a class="detail-link" href="{{ item.url }}" target="_blank">{{ item.url }}</a>
+                        {% endif %}
+
+                    </div>
+                </td>
+                {% if item.member_id %}
+                    <td class="text-center twitter_followers">{{ item.twitter_followers | tooltip(service='a Twitter') }}</td>
+                    <td class="text-center instagram_followers">{{ item.instagram_followers | tooltip(service='an Instagram') }}</td>
+                    <td class="text-center facebook_followers">{{ item.facebook_followers | tooltip(service='a Facebook') }}</td>
+                    <td class="text-center all_followers highlight-column">{{ item.total_followers | tooltip(service='a ') }}</td>
+                {% elif item.committee_id %}
+                    <td class="text-center twitter_followers">{{ item.twt_followers | tooltip(service='a Twitter') }}</td>
+                    <td class="text-center instagram_followers">{{ item.ig_followers | tooltip(service='an Instagram') }}</td>
+                    <td class="text-center facebook_followers">{{ item.fb_followers | tooltip(service='a Facebook') }}</td>
+                    <td class="text-center all_followers highlight-column">{{ item.total_followers | tooltip(service='a ') }}</td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+
+        </tbody>
+        <tbody id="twitter-body" style="display: none;"></tbody>
+        <tbody id="instagram-body" style="display: none;"></tbody>
+        <tbody id="facebook-body" style="display: none;"></tbody>
+
+    </table>
+</div>
+
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='buttonSelectRanks.js') }}"></script>
+    <script src="{{ url_for('static', filename='tracking/trackRankPlatform.js') }}"></script>
+
+{% endblock %}
+
+{% endblock %}

@@ -1,0 +1,4 @@
+# Omit all contents of flask_session dir
+
+* 
+!.gitignore

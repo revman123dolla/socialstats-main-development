@@ -1,0 +1,927 @@
+
+{% extends "index.html" %}
+{% block title %}Dashboard | Rep. {{ user.last_name }}{% endblock %}
+{% block content %}
+
+<script>
+    function handleBannerError() {
+        var oldBanner = document.getElementById('profile-banner');
+        oldBanner.style.display = 'none';
+
+        var newBanner = document.getElementById('backup-banner');
+        newBanner.style.display = 'block';
+    }
+</script>
+
+{% if user.twt_banner and user.twt_banner|length >= 1 %}
+    <img src="{{ user.twt_banner }}" alt="Profile Banner" class="profile-banner" id="profile-banner" onerror="handleBannerError()">
+{% endif %}
+<img src="{{ url_for('static', filename='images/banner.png') }}" alt="Backup Profile Banner" class="profile-banner" id="backup-banner" style="display:none">
+
+
+{% set user_party = user.party_affiliation %}
+
+{% set opposite_party = 'Democrat' if user_party == 'Republican' else 'Republican' %}
+
+{% set own_party_name = 'Democratic Party' if user_party == 'Democrat' else 'Republican Party' %}
+{% set opp_party_name = 'Democratic Party' if user_party == 'Republican' else 'Republican Party' %}
+
+{% set user_party_short = 'dem' if user_party == 'Democrat' else 'rep' %}
+{% set opp_party_short = 'dem' if user_party == 'Republican' else 'rep' %}
+
+{% set user_party_data = party_data[user_party] %}
+{% set opp_party_data = party_data[opposite_party] %}
+
+{% set own_party_users = counts[user_party_short + '_users'] %}
+{% set own_twt_users = counts[user_party_short + '_twt_users'] %}
+{% set own_ig_users = counts[user_party_short + '_ig_users'] %}
+{% set own_fb_users = counts[user_party_short + '_fb_users'] %}
+
+{% set opp_twt_users = counts[opp_party_short + '_twt_users'] %}
+{% set opp_ig_users = counts[opp_party_short + '_ig_users'] %}
+{% set opp_fb_users = counts[opp_party_short + '_fb_users'] %}
+
+{% for state in states %}
+{% if state.name == user.state_name|strip %}
+{% set user_state_data = state %}
+{% set state_key = user.state_name|strip ~ '_users' %}
+{% set state_users = counts[state_key] if counts.get(state_key) else 0 %}
+
+{% set current_twt = user.current_twt if user.current_twt is not none else 0 %}
+{% set current_ig = user.current_ig if user.current_ig is not none else 0 %}
+{% set current_fb = user.current_fb if user.current_fb is not none else 0 %}
+
+<div class="overlay" id="overlay" onclick="hidePopup()"></div>
+
+
+<div class="profile-page">
+    <div class="profile-header">
+        <!-- Profile Pic -->
+        <img src="{{ user.primary_avatar }}" alt="Profile Picture" class="profile-page-pfp">
+
+        <!-- Profile Header Info -->
+        <div class="profile-header-info">
+            <h1 class="profile-name">{{ user.first_name }} {{ user.last_name}}</h1>
+            <div class="profile-split-content">
+                <div class="profile-left">
+                    <p class=""><strong>Representing {{ user.state_name | format_representing(user.district_name)
+                            }}</strong></p>
+                    <p>
+                        {% if user.party_affiliation.lower() == 'democrat' %}
+                            <img src="static/images/dem.svg" alt="Democratic Party" class="party-icon-profile">Democratic
+                        Party
+                        {% elif user.party_affiliation.lower() == 'republican' %}
+                            <img src="static/images/rep.svg" alt="Republican Party" class="party-icon-profile">Republican
+                        Party
+                        {% else %}
+                            <img src="static/images/inde.svg" alt="Independent Party" class="party-icon-profile">Independent
+                        {% endif %}
+                    </p>
+                    <p>Website: <a href="{{ user.site_url }}">{{ user.site_url }}</a></p>
+                </div>
+                <div class="tracked-container">
+                    <div class="tracked-accounts-container">
+                        <p class="tracked-margin"><strong>Tracked Accounts:</strong></p>
+                        <img class="tooltip-profile-img tooltip-handle" src="static/images/info.svg" onclick="showPopup('popup-handle')">
+                    </div>
+
+                    <ul class="ul-profile">
+                        {% if user.twt_handle %}
+                            <li class="">X: <a href="https://www.x.com/{{ user.twt_handle }}">@{{ user.twt_handle | handle_capitalization(user.first_name, user.last_name) }}</a></li>
+                        {% else %}
+                            <li class="">X:  No Handle</li>
+                        {% endif %}
+                        {% if user.ig_handle %}
+                            <li class="">Instagram: <a href="https://www.instagram.com/{{ user.ig_handle }}">@{{ user.ig_handle | handle_capitalization(user.first_name, user.last_name) }}</a></li>
+                        {% else %}
+                            <li class="">Instagram: No Handle</li>
+                        {% endif %}
+                        {% if user.fb_handle %}
+                            <li class="">Facebook: <a href="https://www.facebook.com/{{ user.fb_handle }}">@{{ user.fb_handle | handle_capitalization(user.first_name, user.last_name) }}</a></li>
+                        {% else %}
+                            <li class="">Facebook:  No Handle</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="progress-msg-container">
+        {% if collecting_data == 32 %}
+        <p class="progress-msg">We are missing handles for your social media accounts on the platforms listed above. Please <a class="msr-link" onclick="location.href='https://house-dwp.fed.onbmc.com/dwp/rest/share/OJSXG33VOJRWKVDZOBST2U2CL5IVKRKTKREU6TSOIFEVERJGORSW4YLOOREWIPKBI5DUCUKLKJFEKSJQKJHUCUSOJZGVMQSSJZHE2VSCG5MVMQZGOJSXG33VOJRWKSLEHUYTCOBSGMTGG33OORSXQ5CUPFYGKPKDIFKECTCPI5PUQT2NIU======'">submit your account handles</a>. SocialStats requires 30 days of data to calculate the metrics shown below. Once we receive your account handles, you can return to this page after 30 days to view your platform metrics.</p>        
+        {% else %}
+        <p class="progress-msg">SocialStats requires 30 days of data to calculate the metrics shown below. We are currently collecting data for the social media handles listed above. If your social media account handle is not shown, please <a class="msr-link" onclick="location.href='https://house-dwp.fed.onbmc.com/dwp/rest/share/OJSXG33VOJRWKVDZOBST2U2CL5IVKRKTKREU6TSOIFEVERJGORSW4YLOOREWIPKBI5DUCUKLKJFEKSJQKJHUCUSOJZGVMQSSJZHE2VSCG5MVMQZGOJSXG33VOJRWKSLEHUYTCOBSGMTGG33OORSXQ5CUPFYGKPKDIFKECTCPI5PUQT2NIU======'">submit your account handles</a>.</p>
+        <p class="progress-msg">Check back in {{ collecting_data - 1 }} days to view your social media account metrics.</p>
+        {% endif %}
+    </div>
+    
+    <div class="account-metrics">
+        <h3 class="metrics-label">Follower Counts</h3>
+        <div class="metric-detail-row">
+            <div class="profile-value-detail metrics-detail">By Platform</div>
+            <div class="profile-value-detail metrics-detail right-detail"></div>
+        </div>
+    </div>
+
+    <div class="party-row">
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">Total</div>
+                    {% if user.twt_handle or user.ig_handle or user.fb_handle %}
+                        <div class="profile-value">{{ user.total_followers | format_number_with_commas }}</div>
+                    {% else %}
+                        <div class="profile-value">No Handle</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">X</div>
+                    {% if not user.twt_handle %}
+                        <div class="profile-value">No Handle</div>
+                    {% elif user.twt_handle and user.current_twt == 0 %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif user.twt_handle and (user.current_twt and user.current_twt > 0) %}
+                        <div class="profile-value">{{ user.current_twt | handle_missing }}</div>
+                    {% else %}
+                        <div class="profile-value">No Data</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">Instagram</div>
+                    {% if not user.ig_handle %}
+                        <div class="profile-value">No Handle</div>
+                    {% elif user.ig_handle and user.current_ig == 0 %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif user.ig_handle and (user.current_ig and user.current_ig > 0) %}
+                        <div class="profile-value">{{ user.current_ig | handle_missing }}</div>
+                    {% else %}
+                        <div class="profile-value">No Data</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">Facebook</div>
+                    {% if not user.fb_handle %}
+                        <div class="profile-value">No Handle</div>
+                    {% elif user.fb_handle and user.current_fb == 0 %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif user.fb_handle and (user.current_fb and user.current_fb > 0) %}
+                        <div class="profile-value">{{ user.current_fb | handle_missing }}</div>
+                    {% else %}
+                        <div class="profile-value">No Data</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="account-metrics">
+        <h3 class="metrics-label">Change in Followers</h3>
+        <div class="metric-detail-row">
+            <div class="profile-value-detail metrics-detail">Percent Change Over Time</div>
+            <div class="profile-value-detail metrics-detail right-detail"></div>
+        </div>
+    </div>
+
+    <div class="party-row">
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">Total</div>
+                    {% if user.twt_handle or user.ig_handle or user.fb_handle %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% else %}
+                        <div class="profile-value">No Handle</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">X</div>
+                    {% if user.twt_handle %} <div class="profile-value">Collecting Data</div>
+                    {% else %} <div class="profile-value">No Handle</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">Instagram</div>
+                    {% if user.ig_handle %} <div class="profile-value">Collecting Data</div>
+                    {% else %} <div class="profile-value">No Handle</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">Facebook</div>
+                    {% if user.fb_handle %} <div class="profile-value">Collecting Data</div>
+                    {% else %} <div class="profile-value">No Handle</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="follower-coming-soon-graph">
+        <h3 class="label">Total Followers</h3>
+        <p class="profile-text">The chart below will show your follower count over time for each of your tracked accounts.</p>
+
+        <img class="coming-soon followers" src="/static/images/followers_coming_soon.jpeg">
+    </div>
+    
+    <div class="account-metrics">
+        <h3 class="metrics-label">Followers Rank</h3>
+        <div class="metric-detail-row">
+            <div class="profile-value-detail metrics-detail">All Members</div>
+            <div class="profile-value-detail metrics-detail right-detail"></div>
+        </div>
+    </div>
+
+    <div class="party-row">
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">Overall</div>
+                    {% if not user.twt_handle and not user.ig_handle and not user.fb_handle %}
+                        <div class="profile-value">No Handle</div>
+                    {% elif not user.rank %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif user.twt_handle or user.ig_handle or user.fb_handle and user.rank > 0 %}
+                        <div class="profile-value">{{ user.rank | handle_rank(counts.total_users) }}</div>
+                    {% endif %}                
+                    </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">X</div>
+                    {% if user.twt_handle and user.rank_twt == 0 %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif user.twt_handle and user.rank_twt > 0 %}
+                        <div class="profile-value">{{ user.rank_twt | handle_rank(counts.twt_users, 'Twitter') }}</div>
+                    {% else %} 
+                        <div class="profile-value">No Handle</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">Instagram</div>
+                    {% if user.ig_handle and user.rank_ig == 0 %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif user.ig_handle and user.rank_ig > 0 %}
+                        <div class="profile-value">{{ user.rank_ig | handle_rank(counts.ig_users, 'Instagram') }}</div>
+                    {% else %}
+                        <div class="profile-value">No Handle</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">Facebook</div>
+                    {% if user.fb_handle and user.rank_fb == 0 %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif user.fb_handle and user.rank_fb > 0 %}
+                        <div class="profile-value">{{ user.rank_fb | handle_rank(counts.fb_users, 'Facebook') }}</div>
+                    {% else %} <div class="profile-value">No Handle</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="account-metrics">
+        <h3 class="metrics-label">Followers Rank by Party</h3>
+        <div class="profile-value-detail metrics-detail">{{ own_party_name }}</div>
+    </div>
+
+    <div class="party-row">
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">Overall</div>
+                    {% if not user.twt_handle and not user.ig_handle and not user.fb_handle %}
+                        <div class="profile-value">No Handle</div>
+                    {% elif not user.party_rank %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% else %}
+                        <div class="profile-value">{{ user.party_rank | handle_rank(own_party_users) }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">X</div>
+                    {% if user.twt_handle and user.party_rank_twt == 0 %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif user.twt_handle and user.party_rank_twt > 0 %}
+                        <div class="profile-value">{{ user.party_rank_twt | handle_rank(own_twt_users, 'Twitter') }}</div>
+                    {% else %}
+                        <div class="profile-value">No Handle</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">Instagram</div>
+                    {% if user.ig_handle and user.party_rank_ig == 0 %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif user.ig_handle and user.party_rank_ig > 0 %}
+                        <div class="profile-value">{{ user.party_rank_ig | handle_rank(own_ig_users, 'Instagram') }}</div>
+                    {% else %}
+                        <div class="profile-value">No Handle</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">Facebook</div>
+                    {% if user.fb_handle and user.party_rank_fb == 0 %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif user.fb_handle and user.party_rank_fb > 0 %}
+                        <div class="profile-value">{{ user.party_rank_fb | handle_rank(own_fb_users, 'Facebook') }}</div>
+                    {% else %}
+                        <div class="profile-value">No Handle</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="account-metrics">
+        <h3 class="metrics-label">Followers Rank by State</h3>
+        <div class="profile-value-detail metrics-detail">{{ user.state_name|strip }}</div>
+    </div>
+
+    <div class="party-row">
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">Overall</div>
+                    {% if not user.twt_handle and not user.ig_handle and not user.fb_handle %}
+                        <div class="profile-value">No Handle</div>
+                    {% elif not user.state_rank %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% else %}
+                        <div class="profile-value">{{ user.state_rank | handle_rank(state_users.total_users if state_users else None) }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">X</div>
+                    {% if user.twt_handle and user.state_rank_twt == 0 %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif user.twt_handle and user.state_rank_twt > 0 %}
+                        <div class="profile-value">{{ user.state_rank_twt | handle_rank(state_users.twt_users, 'Twitter') }}</div>
+                    {% else %}
+                        <div class="profile-value">No Handle</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">Instagram</div>
+                    {% if user.ig_handle and user.state_rank_ig == 0 %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif user.ig_handle and user.state_rank_ig > 0 %}
+                        <div class="profile-value">{{ user.state_rank_ig | handle_rank(state_users.ig_users, 'Instagram') }}</div>
+                    {% else %}
+                        <div class="profile-value">No Handle</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <div class="subheader rank-header">Facebook</div>
+                    {% if user.fb_handle and user.state_rank_fb == 0 %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif user.fb_handle and user.state_rank_fb > 0 %}
+                        <div class="profile-value">{{ user.state_rank_fb | handle_rank(state_users.fb_users, 'Facebook') }}</div>
+                    {% else %}
+                        <div class="profile-value">No Handle</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="followers-count-row">
+        <h2 class="metrics-label">Median Follower Counts</h2>
+
+        <div class="party-row">
+            <div class="column">
+                <h2 class="profile-data-title">Rep. {{ user.last_name }}</h2>
+                {% if session['access_type'] == 'admin' %}
+                <h3 class="profile-data-header">Member's Office</h3>
+                {% else %}
+                <h3 class="profile-data-header">Your Office</h3>
+                {% endif %}
+
+                <div class="stats">
+                    <div class="stat-block">
+                        <div class="subheader">X</div>
+                        {% if user.twt_handle %}<div class="profile-value">{{ user.current_twt | format_number_with_commas }}</div>
+                        {% else %} <div class="profile-value">No Handle</div>
+                        {% endif %}
+                        <div class="profile-value-detail">Total Followers</div>
+                    </div>
+                    <div class="stat-block">
+                        <div class="subheader">Instagram</div>
+                        {% if user.ig_handle %}<div class="profile-value">{{ user.current_ig | format_number_with_commas }}</div>
+                        {% else %} <div class="profile-value">No Handle</div>
+                        {% endif %}
+                        <div class="profile-value-detail">Total Followers</div>
+                    </div>
+                    <div class="stat-block">
+                        <div class="subheader">Facebook</div>
+                        {% if user.fb_handle %}<div class="profile-value">{{ user.current_fb | format_number_with_commas }}</div>
+                        {% else %} <div class="profile-value">No Handle</div>
+                        {% endif %}
+                        <div class="profile-value-detail">Total Followers</div>
+                    </div>
+                </div>
+            </div>
+            <div class="column">
+                <h2 class="profile-data-title"> {{ own_party_name }}</h2>
+                {% if session['access_type'] == 'admin' %}
+                <h3 class="profile-data-header">Member's Party Median</h3>
+                {% else %}
+                <h3 class="profile-data-header">Your Party</h3>
+                {% endif %}
+                <div class="stats">
+                    <div class="stat-block">
+                        <div class="subheader">X</div>
+                        {% if user.twt_handle and medians.followers.twitter.own_party > 0 %}
+                            <div class="profile-value">{{ medians.followers.twitter.own_party | format_number_with_commas }}
+                            </div>
+                            <div class="profile-value-detail">for {{own_twt_users}} accounts</div>
+                        {% elif user.twt_handle %}
+                            <div class="profile-value">Collecting Data</div>
+                        {% else %}
+                            <div class="profile-value">No Handle</div>
+                        {% endif %}
+                    </div>
+                    <div class="stat-block">
+                        <div class="subheader">Instagram</div>
+                        {% if user.ig_handle and medians.followers.instagram.own_party > 0 %}
+                            <div class="profile-value">{{ medians.followers.instagram.own_party | format_number_with_commas }}
+                            </div>
+                            <div class="profile-value-detail">for {{ own_ig_users }} accounts</div>
+                        {% elif user.ig_handle %}
+                            <div class="profile-value">Collecting Data</div>
+                        {% else %}
+                            <div class="profile-value">No Handle</div>
+                        {% endif %}
+                    </div>
+                    <div class="stat-block">
+                        <div class="subheader">Facebook</div>
+                        {% if user.fb_handle and medians.followers.facebook.own_party > 0 %}
+                            <div class="profile-value">{{ medians.followers.facebook.own_party | format_number_with_commas }}
+                            </div>
+                            <div class="profile-value-detail">for {{ own_fb_users }} accounts</div>
+                        {% elif user.fb_handle %}
+                            <div class="profile-value">Collecting Data</div>
+                        {% else %}
+                            <div class="profile-value">No Handle</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="column">
+                <h2 class="profile-data-title"> {{ opp_party_name }}</h2>
+                <h3 class="profile-data-header">Opposing Party Median</h3>
+                <div class="stats">
+                    <div class="stat-block">
+                        <div class="subheader">X</div>
+                        {% if user.twt_handle and medians.followers.twitter.opp_party > 0 %}
+                            <div class="profile-value">{{ medians.followers.twitter.own_party | format_number_with_commas }}
+                            </div>
+                            <div class="profile-value-detail">for {{ opp_twt_users }} accounts</div>
+                        {% elif user.twt_handle %}
+                            <div class="profile-value">Collecting Data</div>
+                        {% else %}
+                            <div class="profile-value">No Handle</div>
+                        {% endif %}
+                    </div>
+                    <div class="stat-block">
+                        <div class="subheader">Instagram</div>
+                        {% if user.ig_handle and medians.followers.instagram.opp_party > 0 %}
+                            <div class="profile-value">{{ medians.followers.instagram.opp_party | format_number_with_commas }}
+                            </div>
+                            <div class="profile-value-detail">for {{ opp_ig_users }} accounts</div>
+                        {% elif user.ig_handle %}
+                            <div class="profile-value">Collecting Data</div>
+                        {% else %}
+                            <div class="profile-value">No Handle</div>
+                        {% endif %}
+                    </div>
+                    <div class="stat-block">
+                        <div class="subheader">Facebook</div>
+                        {% if user.fb_handle and medians.followers.facebook.opp_party > 0 %}
+                            <div class="profile-value">{{ medians.followers.facebook.opp_party | format_number_with_commas }}
+                            </div>
+                            <div class="profile-value-detail">for {{ opp_fb_users }} accounts</div>
+                        {% elif user.fb_handle %}
+                            <div class="profile-value">Collecting Data</div>
+                        {% else %}
+                            <div class="profile-value">No Handle</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="column">
+                <h2 class="profile-data-title"> {{ user.state_name }}</h2>
+                {% if session['access_type'] == 'admin' %}
+                <h3 class="profile-data-header">Member's State</h3>
+                {% else %}
+                <h3 class="profile-data-header">Your State Median</h3>
+                {% endif %}
+                <div class="stats">
+                    <div class="stat-block">
+                        <div class="subheader">X</div>
+                        {% if user.twt_handle and (medians.followers.twitter.state and medians.followers.twitter.state > 0) %}
+                            <div class="profile-value">{{ medians.followers.twitter.state | format_number_with_commas }}
+                            </div>
+                            <div class="profile-value-detail">for {{ state_users.twt_users | default(0) |
+                                format_number_with_commas }} accounts</div>
+                        {% elif user.twt_handle %}
+                            <div class="profile-value">Collecting Data</div>
+                        {% else %}
+                            <div class="profile-value">No Handle</div>
+                        {% endif %}
+                    </div>
+                    <div class="stat-block">
+                        <div class="subheader">Instagram</div>
+                        {% if user.ig_handle and (medians.followers.instagram.state and medians.followers.instagram.state > 0) %}
+                            <div class="profile-value">{{ medians.followers.instagram.state | format_number_with_commas }}
+                            </div>
+                            <div class="profile-value-detail">for {{ state_users.ig_users | default(0) |
+                                format_number_with_commas }} accounts</div>
+                        {% elif user.ig_handle %}
+                            <div class="profile-value">Collecting Data</div>
+                        {% else %}
+                            <div class="profile-value">No Handle</div>
+                        {% endif %}
+                    </div>
+                    <div class="stat-block">
+                        <div class="subheader">Facebook</div>
+                        {% if user.fb_handle and (medians.followers.facebook.state and medians.followers.facebook.state > 0) %}
+                            <div class="profile-value">{{ medians.followers.facebook.state | format_number_with_commas }}
+                            </div>
+                            <div class="profile-value-detail">for {{ state_users.fb_users | default(0) |
+                                format_number_with_commas }} accounts</div>
+                        {% elif user.fb_handle %}
+                            <div class="profile-value">Collecting Data</div>
+                        {% else %}
+                            <div class="profile-value">No Handle</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="account-metrics">
+        <div class="value-row">
+            <h3 class="metrics-label">Instagram Engagement Rate</h3>
+            <img class="tooltip-profile-img" src="static/images/info.svg" onclick="showPopup('popup-engagement')">
+        </div>
+    </div>
+
+    <div class="party-row">
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <h2 class="profile-data-title">Rep. {{ user.last_name }}</h2>
+                    {% if session['access_type'] == 'admin' %}
+                        <h3 class="profile-data-header">Member's Office</h3>
+                    {% else %}
+                        <h3 class="profile-data-header">Your Office</h3>
+                    {% endif %}
+                    {% if user.ig_handle and not engagement_rate.er_date %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif user.ig_handle and engagement_rate.er_date %}
+                        <div class="profile-value">{{ engagement_rate.er_rate | round_two }}</div>
+                    {% else %}
+                        <div class="profile-value">No Handle</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <h2 class="profile-data-title"> {{ own_party_name }}</h2>
+                    {% if session['access_type'] == 'admin' %}
+                    <h3 class="profile-data-header">Member's Party Median</h3>
+                    {% else %}
+                    <h3 class="profile-data-header">Your Party Median</h3>
+                    {% endif %}
+                    {% if not user.ig_handle %}
+                        <div class="profile-value">No Handle</div>
+                    {% elif user.ig_handle and not engagement_rate.er_date %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif medians.engagement.own_party_excluded not in [0, None] %}
+                        <span class="asterisk" title='Excluding {{ medians.engagement.own_party_excluded }} accounts with an "Engagement" score of 0'>{{ medians.engagement.own_party | format_number_with_commas }}*</span>
+                    {% else %}
+                        <div class="profile-value">{{ medians.engagement.own_party | format_number_with_commas }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <h2 class="profile-data-title"> {{ opp_party_name }}</h2>
+                    <h3 class="profile-data-header">Opposing Party Median</h3>
+                    {% if not user.ig_handle %}
+                        <div class="profile-value">No Handle</div>
+                    {% elif user.ig_handle and not engagement_rate.er_date %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif medians.engagement.opp_party_excluded not in [0, None] %}
+                        <span class="asterisk" title='Excluding {{ medians.engagement.opp_party_excluded }} accounts with an "Engagement" score of 0'>{{ medians.engagement.opp_party | format_number_with_commas }}*</span>
+                    {% else %}
+                        <div class="profile-value">{{ medians.engagement.opp_party | format_number_with_commas }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="stats">
+                <div class="stat-block">
+                    <h2 class="profile-data-title"> {{ user.state_name }}</h2>
+                    {% if session['access_type'] == 'admin' %}
+                        <h3 class="profile-data-header">Member's State Median</h3>
+                    {% else %}
+                        <h3 class="profile-data-header">Your State Median</h3>
+                    {% endif %}
+                    {% if not user.ig_handle %}
+                        <div class="profile-value">No Handle</div>
+                    {% elif user.ig_handle and not engagement_rate.er_date %}
+                        <div class="profile-value">Collecting Data</div>
+                    {% elif medians.engagement.state_excluded not in [0, None] %}
+                        <span class="asterisk" title='Excluding {{ medians.engagement.state_excluded }} accounts with an "Engagement" score of 0'>{{ medians.engagement.state | format_number_with_commas }}*</span>
+                    {% else %}
+                        <div class="profile-value">{{ medians.engagement.state | format_number_with_commas }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+        <div class="account-metrics">
+            <div class="value-row">
+                <h3 class="metrics-label">Facebook Talking About</h3>
+                <img class="tooltip-profile-img" src="static/images/info.svg" onclick="showPopup('popup-engagement')">
+            </div>
+        </div>
+
+        <div class="party-row">
+            <div class="column">
+                <div class="stats">
+                    <div class="stat-block">
+                        <h2 class="profile-data-title">Rep. {{ user.last_name }}</h2>
+                        {% if session['access_type'] == 'admin' %}
+                            <h3 class="profile-data-header">Member's Office</h3>
+                        {% else %}
+                            <h3 class="profile-data-header">Your Office</h3>
+                        {% endif %}
+                        
+                        {% if not user.fb_handle %}
+                            <div class="profile-value">No Handle</div>
+                        {% elif not user.talking_about %}
+                            <div class="profile-value">Collecting Data</div>
+                        {% else %}
+                            <div class="profile-value">{{ user.talking_about | format_number_with_commas }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="column">
+                <div class="stats">
+                    <div class="stat-block">
+                        <h2 class="profile-data-title">{{ own_party_name }}</h2>
+                        {% if session['access_type'] == 'admin' %}
+                            <h3 class="profile-data-header">Member's Party Median</h3>
+                        {% else %}
+                            <h3 class="profile-data-header">Your Party Median</h3>
+                        {% endif %}
+                        {% if not user.fb_handle %}
+                            <div class="profile-value">No Handle</div>
+                        {% elif not user.talking_about %}
+                            <div class="profile-value">Collecting Data</div>
+                        {% elif medians.talking_about.own_party_excluded not in [0, None] %}
+                            <span class="asterisk" title='Excluding {{ medians.talking_about.own_party_excluded }} accounts with a "Talking About" score of 0'>{{ medians.talking_about.own_party | format_number_with_commas }}*</span>
+                        {% else %}
+                            <div class="profile-value">{{ medians.talking_about.own_party | format_number_with_commas }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="column">
+                <div class="stats">
+                    <div class="stat-block">
+                        <h2 class="profile-data-title"> {{ opp_party_name }}</h2>
+                        <h3 class="profile-data-header">Opposing Party Median</h3>
+
+                        {% if not user.fb_handle %}
+                            <div class="profile-value">No Handle</div>
+                        {% elif not user.talking_about %}
+                            <div class="profile-value">Collecting Data</div>
+                        {% elif medians.talking_about.opp_party_excluded not in [0, None] %}
+                            <span class="asterisk" title='Excluding {{ medians.talking_about.opp_party_excluded }} accounts with a "Talking About" score of 0'>{{ medians.talking_about.opp_party | format_number_with_commas }}*</span>
+                        {% else %}
+                            <div class="profile-value">{{ medians.talking_about.opp_party | format_number_with_commas }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="column">
+                <div class="stats">
+                    <div class="stat-block">
+                        <h2 class="profile-data-title"> {{ user.state_name }}</h2>
+                        {% if session['access_type'] == 'admin' %}
+                            <h3 class="profile-data-header">Member's State Median</h3>
+                        {% else %}
+                            <h3 class="profile-data-header">Your State Median</h3>
+                        {% endif %}
+                        {% if not user.fb_handle %}
+                            <div class="profile-value">No Handle</div>
+                        {% elif not user.talking_about %}
+                            <div class="profile-value">Collecting Data</div>
+                        {% elif medians.talking_about.state_excluded not in [0, None] %}
+                            <span class="asterisk" title='Excluding {{ medians.talking_about.state_excluded }} accounts with a "Talking About" score of 0'>{{ medians.talking_about.state | format_number_with_commas }}*</span>
+                        {% else %}
+                            <div class="profile-value">{{ medians.talking_about.state | format_number_with_commas }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    <div class="post-container">
+        <div class="followers-count-row">
+            <div class="account-metrics">
+                <h2 class="metrics-label">Post Count</h3>
+                <div class="metric-detail-row">
+                    <div class="profile-value-detail metrics-detail">By Platform</div>
+                    <div class="profile-value-detail metrics-detail right-detail"></div>
+                </div>
+            </div>
+            <div class="party-row">
+                <div class="column">
+                    <div class="stats">
+                        <div class="stat-block">
+                            <div class="subheader rank-header">X</div>
+                            {% if not user.twt_handle %}
+                                <div class="profile-value">No Handle</div>
+                            {% elif post_count and post_count.twitter %}
+                                <div class="profile-value">{{ post_count.twitter | format_number_with_commas }} posts</div>
+                            {% else %}
+                                <div class="profile-value">Collecting Data</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="column">
+                    <div class="stats">
+                        <div class="stat-block">
+                            <div class="subheader rank-header">Instagram</div>
+                            {% if not user.ig_handle %}
+                                <div class="profile-value">No Handle</div>
+                            {% elif post_count and post_count.instagram %}
+                                <div class="profile-value">{{ post_count.instagram | format_number_with_commas }} posts</div>
+                            {% else %}
+                                <div class="profile-value">Collecting Data</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="followers-count-row">
+            <div class="account-metrics">
+                <h2 class="metrics-label">Post Change</h3>
+                <div class="metric-detail-row">
+                    <div class="profile-value-detail metrics-detail">Percent Change Over Time</div>
+                    <div class="profile-value-detail metrics-detail right-detail"></div>
+                </div>
+            </div>
+            <div class="party-row">
+                <div class="column">
+                    <div class="stats">
+                        <div class="stat-block">
+                            <div class="subheader rank-header">X</div>
+                            {% if user.twt_handle %} <div class="profile-value">Collecting Data</div>
+                            {% else %} <div class="profile-value">No Handle</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="column">
+                    <div class="stats">
+                        <div class="stat-block">
+                            <div class="subheader rank-header">Instagram</div>
+                            {% if user.ig_handle %} <div class="profile-value">Collecting Data</div>
+                            {% else %} <div class="profile-value">No Handle</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="daily-new-posts-profile">
+            <div class="account-metrics">
+                <h2 class="metrics-label">Daily Number of New Posts</h2>
+                <div class="metric-detail-row">
+                    <div class="profile-value-detail metrics-detail"></div>
+                    <div class="profile-value-detail metrics-detail right-detail"></div>
+                </div>
+            </div>
+            <p class="profile-text">The chart below will show the number of new posts made each day for X and Instagram.</p>
+            <img class="coming-soon followers" src="/static/images/posts_coming_soon.jpeg">
+        </div>
+    </div>
+
+    <div class="popup" id="popup-handle">
+        <p class="popup-title">Tracked Accounts</p>
+        <p class="popup-desc">We are tracking all of the social media accounts listed at the top of your SocialStats dashboard. If your social media account handle is missing or incorrect, please <a class="msr-link" onclick="location.href='https://house-dwp.fed.onbmc.com/dwp/rest/share/OJSXG33VOJRWKVDZOBST2U2CL5IVKRKTKREU6TSOIFEVERJGORSW4YLOOREWIPKBI5DUCUKLKJFEKSJQKJHUCUSOJZGVMQSSJZHE2VSCG5MVMQZGOJSXG33VOJRWKSLEHUYTCOBSGMTGG33OORSXQ5CUPFYGKPKDIFKECTCPI5PUQT2NIU======'">submit your official account handle</a>.</p></p>
+        <button class="close-popup btn" onclick="hidePopup('popup-handle')">Close</button>
+    </div>
+
+    <div class="popup" id="popup-engagement">
+        <p class="popup-title">Instagram Engagement Rate</p>
+        <p class="popup-desc">The average number of interactions your content receives per follower.</p>
+        <p class="popup-subheader">How is it calculated?</p>
+        <p class="popup-detail">The total number of interactions your content receives divided by your total number of followers.</p>
+        <button class="close-popup btn" onclick="hidePopup('popup-engagement')">Close</button>
+    </div>
+
+    <div class="popup" id="popup-talking">
+        <p class="popup-title">Facebook Talking About</p>
+        <p class="popup-desc">This is the average number of interactions your content receives per follower.</p>
+        <p class="popup-subheader">How is it calculated?</p>
+        <p class="popup-detail">Interactions include liking, commenting, sharing, or mentioning your page.</p>
+        <button class="close-popup btn" onclick="hidePopup('popup-talking')">Close</button>
+    </div>
+
+    <p class="profile-value-detail metrics-detail top-message">* Accounts with a score of 0 are excluded in the calculation. Hover over the asterisk see how many accounts were excluded.
+
+    <p class="profile-value-detail metrics-detail bottom-message">Data on this dashboard has been populated from the account handles listed at the top of the page. If account handles are not listed, upgrade the account to a Business/Creator Account or <a class="msr-link" onclick="location.href='https://house-dwp.fed.onbmc.com/dwp/rest/share/OJSXG33VOJRWKVDZOBST2U2CL5IVKRKTKREU6TSOIFEVERJGORSW4YLOOREWIPKBI5DUCUKLKJFEKSJQKJHUCUSOJZGVMQSSJZHE2VSCG5MVMQZGOJSXG33VOJRWKSLEHUYTCOBSGMTGG33OORSXQ5CUPFYGKPKDIFKECTCPI5PUQT2NIU======'">submit your official account handle</a>.</p>
+
+
+    {% block scripts %}
+    <script src="{{ url_for('static', filename='profile-tooltips.js') }}"></script>
+
+    {% endblock %}
+
+{% endif %}
+{% endfor %}
+
+{% endblock %}

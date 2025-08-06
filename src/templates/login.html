@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <!-- Google tag (gtag.js) -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_tracking_id }}"></script>
+        <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', '{{ ga_tracking_id }}');
+        </script>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+        <link rel="stylesheet" href="../static/styles.css">
+        <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename = 'favicon.ico') }}">
+        <title>{% block title %}Login{% endblock %}</title>
+    </head>
+    <body>
+        <div class="login-container">
+            <div class="login-left-side center-center">
+                <div class="landing-image">
+                    <img src="../../static/images/landing.svg" alt="Login Image">
+                </div>
+            </div>
+            <div class="login-right-side center-center">
+                <div class="login-content-wrapper">
+                    <div class="row">
+                        <div class="col-md-10">
+                            {% if g.identity_context_data.authenticated %}
+                                <div class="welcome-msg-login">
+                                    {{ "Welcome to SocialStats, " + g.identity_context_data.username + "!" }}
+                                </div>
+                            {% else %}
+                                <div class="welcome-msg-login">
+                                    Welcome to SocialStats!
+                                </div>
+                            {% endif %}
+                            <p class="landing-text">This tool from the House Digital Service is designed to help member offices and committees track their social media presence over time. The data shown allows users to compare their social media standing to other tracked accounts in their party, opposing party, and state.</p>
+                            {% if not g.identity_context_data.authenticated %}
+                                <div class="login-401-alert">
+                                    If you are authorized to use this tool, please sign-in with the button below.
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="login-content-container">
+                        {% if g.identity_context_data.authenticated %}
+                            {% if members == 0 %}
+                                <p>SocialStats is only available to staff in Member, Committee, and Leadership offices. It looks like you aren't staff in any of those offices.</p>
+                                <p>If you believe this is a mistake, submit a <a class="feedback-link"
+                                    onclick="location.href='https://house-dwp.fed.onbmc.com/dwp/rest/share/OJSXG33VOJRWKVDZOBST2U2CL5IVKRKTKREU6TSOIFEVERJGORSW4YLOOREWIPKBI5DUCUKLKJFEKSJQKJHUCUSOJZGVMQSSJZHE2VSCG5MVMQZGOJSXG33VOJRWKSLEHUYTCOBSGMTGG33OORSXQ5CUPFYGKPKDIFKECTCPI5PUQT2NIU======'">SocialStats MyServiceRequest</a>.</p>
+                            {% elif members|length > 1 %}
+                                <form action="{{ url_for('set_member_id') }}" method="post">
+                                    <p>You have access to the following dashboards:</p>
+                                    <div class="login-dropdown">
+                                        <button class="btn dropdown-toggle" type="button" id="groupDropdown" data-toggle="dropdown" aria-haspopup="true">
+                                            Select Dashboard
+                                        </button>
+                                        <div class="dropdown-menu" aria-labelledby="groupDropdown">
+                                            {% for item in members %}
+                                                {% if 8 > item[0]|length %}
+                                                    <button class="dropdown-item" type="submit" name="member_id" value="{{  item[0]  }}">{{ item[1] }} {{ item[2] }}</button>
+                                                {% else %}
+                                                    <button class="dropdown-item" type="submit" name="committee_id" value="{{  item[0]  }}">{{ item[2] }} ({{ item[4] }})</button>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>       
+                                    </div>
+                                </form>
+                            {% endif %}
+                            <div class="logout-btn-container">
+                                <a class="logout-btn logout-btn-profile btn" href="{{ ms_id_url_for('sign_out') }}">Sign Out</a>
+                            </div>
+                        {% else %}
+                            <div class="login-btn-container">
+                                <a class="login-btn btn" href="{{ ms_id_url_for('sign_in') }}">Sign In</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+    
+    <footer id="footer">
+        {% block footer%}{% endblock %}
+    </footer>
+
+    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js" integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>  </body>
+</html>
+
